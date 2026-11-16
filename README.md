@@ -11,6 +11,7 @@ Projeto de estudos desenvolvido com **Spring Boot**.
 - Spring Security + JWT (jjwt)
 - Banco de dados PostgreSQL
 - Lombok
+- Docker e Docker Compose
 
 ## Modelo de entidades
 
@@ -59,6 +60,9 @@ O relacionamento entre turma e instrutor segue a mesma ideia: `Turma` possui a F
 ## Estrutura do projeto
 
 ```
+Dockerfile        # Imagem da API
+compose.yaml      # API + PostgreSQL
+
 src/main/java/
 ├── config/        # Segurança, filtro JWT e geração/validação de token
 ├── controller/    # Endpoints REST
@@ -87,7 +91,7 @@ POST /v1/auth/register
 Content-Type: application/json
 
 {
-  "nome": "João Vitor",
+  "nome": "João Vitor de Jesus Alves",
   "email": "joao@email.com",
   "senha": "senhaSegura123"
 }
@@ -138,7 +142,7 @@ POST /instrutores
 Content-Type: application/json
 
 {
-  "nome": "Ana Souza",
+  "nome": "Ana Clara Dias",
   "especialidade": "Musculação"
 }
 ```
@@ -201,6 +205,32 @@ openssl rand -base64 32
 
 4. Execute a aplicação Spring Boot.
 
+## Execução com Docker
+
+O `Dockerfile` e o `compose.yaml` sobem a API e o PostgreSQL juntos. Com Docker, as configurações do banco e do JWT são passadas pelo compose por variáveis de ambiente, então não é preciso criar o `application.properties` nem o banco manualmente.
+
+Crie um arquivo `.env` na raiz do projeto:
+
+```properties
+DB_USER=postgres
+DB_PASSWORD=sua_senha
+JWT_SECRET=chave_gerada_com_openssl_rand_-base64_32
+```
+
+Suba os serviços:
+
+```bash
+docker compose up --build
+```
+
+A API ficará disponível em `http://localhost:8080`. Para parar:
+
+```bash
+docker compose down      # mantém os dados do banco
+docker compose down -v   # apaga os dados do banco
+```
+
 ---
 
-Feito para fins de estudo com Spring Boot, JPA e Spring Security.
+## Autor
+**João Vitor de Jesus Alves** · [GitHub](https://github.com/JoaoVitorAlves-dev).
