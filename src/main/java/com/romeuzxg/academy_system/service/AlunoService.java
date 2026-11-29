@@ -7,7 +7,10 @@ import com.romeuzxg.academy_system.exceptions.IdNotFoundException;
 import com.romeuzxg.academy_system.mapper.AlunoMapper;
 import com.romeuzxg.academy_system.repository.AlunoRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -16,6 +19,7 @@ import java.util.List;
 public class AlunoService {
 
     private final AlunoRepository alunoRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public List<AlunoResponse> findAll() {
         return alunoRepository.findAll().stream()
@@ -28,12 +32,19 @@ public class AlunoService {
         return AlunoMapper.toDTO(aluno);
     }
 
-    public AlunoResponse updateById(Long id, AlunoRequest alunoRequest) {
-        alunoRepository.findById(id).orElseThrow(() -> new IdNotFoundException("ID Não existe"));
-        Aluno entity = AlunoMapper.toEntity(alunoRequest);
-        entity.setId(id);
-        Aluno save = alunoRepository.save((entity));
-        return AlunoMapper.toDTO(save);
+    public AlunoResponse updateById(Long id, AlunoRequest req) {
+        Aluno aluno = alunoRepository.findById(id).orElseThrow(() -> new IdNotFoundException("ID Não existe"));
+
+        if (!aluno.getEmail().equals(req.email()) && alunoRepository.existsByEmail(req.email())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT);
+        }
+
+        aluno.setNome(req.nome());
+        aluno.setSenha(passwordEncoder.encode(req.senha()));
+        aluno.setEmail(req.email());
+        aluno.setDataNascimento(req.dataNascimento());
+
+        return AlunoMapper.toDTO(alunoRepository.save(aluno));
     }
 
     public void deleteById(Long id) {
