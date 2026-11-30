@@ -8,7 +8,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -80,6 +79,19 @@ public class AlunoServiceTest {
         assertEquals("joao@gmail.com", value.getEmail());
         assertTrue(encoder.matches("12929219", value.getSenha()));
         assertEquals(LocalDate.of(2006, 5, 21), value.getDataNascimento());
+    }
+
+    @Test
+    void deleteById() {
+        service.deleteById(1L);
+
+        ArgumentCaptor<Long> captor = ArgumentCaptor.forClass(Long.class);
+
+        verify(repository, times(1)).deleteById(captor.capture());
+
+        Long value = captor.getValue();
+
+        assertEquals(1L, value);
     }
 
 }
