@@ -42,4 +42,12 @@ public class Aluno {
 
     @Column(name = "is_ativo", nullable = false)
     private boolean isAtivo = true;
+
+    public Aluno(Long id, String nome, String email, String senha, LocalDate dataNascimento) {
+        this.id = id;
+        this.nome = nome;
+        this.email = email;
+        this.senha = senha;
+        this.dataNascimento = dataNascimento;
+    }
 }
