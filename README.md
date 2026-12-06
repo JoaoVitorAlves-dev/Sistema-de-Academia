@@ -142,7 +142,7 @@ POST /instrutores
 Content-Type: application/json
 
 {
-  "nome": "Ana Clara Dias",
+  "nome": "João Vitor Alves",
   "especialidade": "Musculação"
 }
 ```
